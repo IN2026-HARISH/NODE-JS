@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Socket Demo</title>
+</head>
+<body>
+  <h2>Socket.IO Demo</h2>
+
+  <button onclick="sendMessage()">Send Message</button>
+  <button onclick="getUsers()">Get Users</button>
+  <button onclick="broadcast()">Broadcast</button>
+
+  <pre id="output"></pre>
+
+  <!-- Socket.IO client -->
+  <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+  <script>
+    const output = document.getElementById('output');
+
+    // Connect to backend
+    const socket = io('http://localhost:3000');
+
+    // 1️⃣ Welcome message
+    socket.on('welcome', (msg) => {
+      log('SERVER:', msg);
+    });
+
+    // Server reply
+    socket.on('serverReply', (data) => {
+      console.log('Received server reply:', data);
+      log('SERVER REPLY:', JSON.stringify(data));
+    });
+
+    // Users list
+    socket.on('usersList', (users) => {
+      console.log('Received users list:', users);
+      log('USERS:', JSON.stringify(users, null, 2));
+    });
+
+    // Broadcast message
+    socket.on('broadcastMessage', (msg) => {
+      console.log('Received broadcast message:', msg);
+      log('BROADCAST:', msg);
+    });
+
+    function sendMessage() {
+      socket.emit('sendMessage', 'Hello Server');
+    }
+
+    function getUsers() {
+      socket.emit('getUsers');
+    }
+
+    function broadcast() {
+      socket.emit('broadcast', 'Hello everyone!');
+    }
+
+    function log(...args) {
+      output.textContent += args.join(' ') + '\n';
+    }
+  </script>
+</body>
+</html>
